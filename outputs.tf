@@ -66,7 +66,7 @@ output "post_apply_checklist" {
   description = "Manual steps after terraform apply."
   value = [
     "Set Console passwords / MFA for IAM users in studio_users (no login_profile in TF).",
-    "Bedrock model access / Marketplace subscribe (commercial regions) — see docs/deploy.md.",
+    "Bedrock model access / Marketplace subscribe (commercial regions) — see README.md Post-apply.",
     "Validate deny cross-Launch: mlengineer cannot CreatePresignedDomainUrl for mladmin.",
     "Fine-tune foundation models from Canvas remains unsupported in VPC-only.",
   ]
