@@ -22,7 +22,7 @@ resource "aws_sagemaker_domain" "this" {
         idle_settings {
           lifecycle_management    = "ENABLED"
           idle_timeout_in_minutes = var.jupyter_idle_minutes
-          # No custom user timeout (lab gate)
+          # Keep idle fixed (no per-user custom timeout)
           max_idle_timeout_in_minutes = var.jupyter_idle_minutes
           min_idle_timeout_in_minutes = var.jupyter_idle_minutes
         }

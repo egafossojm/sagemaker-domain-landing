@@ -1,27 +1,27 @@
 # Limitations (production)
 
-## Liste des profils visible
+## Profile list visibility
 
-Les APIs `List*` SageMaker (**dont `ListUserProfiles`**) ne supportent **pas** de filtre IAM resource-level / tag ([réf. permissions](https://docs.aws.amazon.com/sagemaker/latest/dg/api-permissions-reference.html)).
+SageMaker `List*` APIs (**including `ListUserProfiles`**) do **not** support IAM resource-level / tag filters ([permissions reference](https://docs.aws.amazon.com/sagemaker/latest/dg/api-permissions-reference.html)).
 
-Conséquence : un user avec la policy Launch **voit** tous les profils du domain dans la Console, mais ne peut **ouvrir** que le sien (`CreatePresignedDomainUrl` + `studiouserid`).
+Result: a user with the Launch policy can **see** every profile in the domain in the Console, but can only **open** their own (`CreatePresignedDomainUrl` + `studiouserid`).
 
-Fuite = métadonnées (noms), pas accès kernels / mauvais execution role — si le test cross-Launch est vert.
+Exposure is metadata (names), not kernels / the wrong execution role — if the cross-Launch deny test passes.
 
-## Fine-tune Canvas en VPC-only
+## Canvas fine-tune in VPC-only
 
-Amazon Bedrock **n’expose pas** de VPC endpoint pour les APIs de customization. Fine-tune de fondation models depuis Canvas **sans Internet** = non supporté ([canvas-vpc](https://docs.aws.amazon.com/sagemaker/latest/dg/canvas-vpc.html)).
+Amazon Bedrock does **not** expose VPC endpoints for model customization APIs. Fine-tuning foundation models from Canvas **without internet** is unsupported ([canvas-vpc](https://docs.aws.amazon.com/sagemaker/latest/dg/canvas-vpc.html)).
 
-Invoke / Ready-to-use via `bedrock-runtime` = OK avec PrivateLink.
+Invoke / Ready-to-use via `bedrock-runtime` works with PrivateLink.
 
-## Mots de passe IAM
+## IAM passwords
 
-Non gérés par Terraform (évite secrets dans le state). Set Console/CLI après apply.
+Not managed by Terraform (avoids secrets in state). Set via Console/CLI after apply.
 
-## Model access Bedrock
+## Bedrock model access
 
-Abonnement Marketplace / FTU Anthropic = hors Terraform (compte / org).
+Marketplace subscription / Anthropic FTU is outside Terraform (account / org).
 
-## Coût
+## Cost
 
-Endpoints d’interface facturés à l’heure × AZ tant qu’ils existent. Stoppe spaces/apps hors usage.
+Interface endpoints are billed per hour × AZ while they exist. Stop spaces/apps when idle.

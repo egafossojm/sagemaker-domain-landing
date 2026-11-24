@@ -2,7 +2,7 @@
 
 ![Architecture](../diagrams/architecture.png)
 
-## Flux
+## Flow
 
 ```mermaid
 flowchart LR
@@ -17,26 +17,26 @@ flowchart LR
   Profile --> EFS[EFS_CMK]
 ```
 
-## Couches
+## Layers
 
-| Couche | Rôle |
-|--------|------|
-| IAM group | Porte `SageMakerStudioLaunchOwnProfile` |
-| IAM user | Login Console ; `${aws:username}` |
-| User profile | Tag `studiouserid` + exec role + SG persona |
+| Layer | Role |
+|-------|------|
+| IAM group | Holds `SageMakerStudioLaunchOwnProfile` |
+| IAM user | Console login; `${aws:username}` |
+| User profile | `studiouserid` tag + exec role + persona SG |
 | VPC | Private only · PrivateLink · private DNS |
-| CMK | Volumes domain + bucket artifacts |
+| CMK | Domain volumes + artifact bucket |
 
-## Endpoints interface (extraits)
+## Interface endpoints (selected)
 
 - `com.amazonaws.<region>.sagemaker.api` / `runtime`
 - `aws.sagemaker.<region>.notebook` · `aws.sagemaker.<region>.studio`
 - `com.amazonaws.<region>.bedrock-runtime`
-- STS, Logs, Monitoring, ECR, EC2, AAS, KMS, Data Science Assistant
+- STS, Logs, Monitoring, ECR, EC2, Application Auto Scaling, KMS, Data Science Assistant
 
-Gateway S3 : policy Canvas **basic + GenAI** (`jumpstart-cache-prod`, `fmeval`).
+S3 gateway: Canvas **basic + GenAI** policy (`jumpstart-cache-prod`, `fmeval`).
 
-## Références AWS
+## AWS references
 
 - [Configure Canvas in a VPC without internet](https://docs.aws.amazon.com/sagemaker/latest/dg/canvas-vpc.html)
 - [AWS services PrivateLink](https://docs.aws.amazon.com/vpc/latest/privatelink/aws-services-privatelink-support.html)

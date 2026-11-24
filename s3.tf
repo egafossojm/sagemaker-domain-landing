@@ -25,8 +25,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "domain" {
   }
 }
 
-# Canvas local file upload CORS (lab gate ON).
-# Origins: https://docs.aws.amazon.com/sagemaker/latest/dg/canvas-set-up-cors.html patterns used by Studio/Canvas.
+# Canvas local file upload CORS.
+# Ref: https://docs.aws.amazon.com/sagemaker/latest/dg/canvas-set-up-cors.html
 resource "aws_s3_bucket_cors_configuration" "domain" {
   bucket = aws_s3_bucket.domain.id
 

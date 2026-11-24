@@ -1,24 +1,24 @@
 # SageMaker Domain Landing IAM
 
-**Offre Work** — Landing zone Amazon SageMaker AI (Studio + Canvas) en **VPC only**, auth **IAM**, chiffrement **CMK**, personas ML, binding Launch `studiouserid`.
+**Work product** — Amazon SageMaker AI landing zone (Studio + Canvas) with **VPC-only** networking, **IAM** auth, **CMK** encryption, ML personas, and Launch binding via `studiouserid`.
 
-Infrastructure-as-Code : **Terraform** · state S3 + `use_lockfile` ([doc backend S3](https://developer.hashicorp.com/terraform/language/backend/s3)).
+Infrastructure as Code: **Terraform** · S3 remote state with `use_lockfile` ([S3 backend docs](https://developer.hashicorp.com/terraform/language/backend/s3)).
 
-## Problème
+## Problem
 
-Quick setup / Unified Studio : Internet managé, un gros rôle, admin ouvre tous les profils. Canvas non contrôlé en VPC. Onboarding users fragile.
+Quick setup / Unified Studio: managed internet, one oversized role, admins can open every profile. Canvas is not controlled in a private VPC. User onboarding is fragile.
 
 ## Solution
 
-| Capacité | Détail |
-|----------|--------|
-| Réseau | VPC privé, **0 NAT/IGW**, endpoints PrivateLink (core Canvas + `bedrock-runtime`) |
-| Domain | Auth IAM · `VpcOnly` · CMK · JupyterLab idle 60 · Canvas storage custom S3 |
-| Personas | Exec Domain / MLAdmin / MLEngineer + rôle Bedrock Canvas |
-| Accès | Groupes IAM + policy Launch ; profils tagués `studiouserid` |
-| Flexibilité | `studio_users` map → add/remove user = `terraform apply` |
+| Capability | Detail |
+|------------|--------|
+| Network | Private VPC, **no NAT/IGW**, PrivateLink endpoints (Canvas core + `bedrock-runtime`) |
+| Domain | IAM auth · `VpcOnly` · CMK · JupyterLab idle 60 · Canvas storage on custom S3 |
+| Personas | Exec Domain / MLAdmin / MLEngineer + Canvas Bedrock role |
+| Access | IAM groups + Launch policy; profiles tagged `studiouserid` |
+| Flexibility | `studio_users` map → add/remove a user with `terraform apply` |
 
-Voir [docs/architecture.md](docs/architecture.md) et [diagrams/architecture.png](diagrams/architecture.png).
+See [docs/architecture.md](docs/architecture.md) and [diagrams/architecture.png](diagrams/architecture.png).
 
 ## Personas
 
@@ -28,33 +28,33 @@ Voir [docs/architecture.md](docs/architecture.md) et [diagrams/architecture.png]
 | ML Engineer | `sm-ml-engineers` | `SageMaker-Exec-MLEngineer` + Canvas managed policies |
 | ML Admin | `sm-ml-admins` | `SageMaker-Exec-MLAdmin` (FullAccess + Canvas AIServices) |
 
-## Déploiement
+## Deployment
 
-→ **[docs/deploy.md](docs/deploy.md)** (init backend S3, plan, apply, post-apply).
+→ **[docs/deploy.md](docs/deploy.md)** (S3 backend init, plan, apply, post-apply).
 
 ```bash
 cp terraform.tfvars.example terraform.tfvars
-cp backend.hcl.example backend.hcl   # renseigner bucket state
+cp backend.hcl.example backend.hcl   # set state bucket
 terraform init -backend-config=backend.hcl
 terraform plan
 terraform apply
 ```
 
-## Livrables
+## Deliverables
 
-- Terraform (réseau, SG, VPCE, KMS, S3, IAM, domain, users/profils)
-- Policies templates (`policies/`)
-- Architecture PNG + docs déploiement / limites
-- Outputs : `domain_id`, `studio_users`, checklist post-apply
+- Terraform (network, SGs, VPCEs, KMS, S3, IAM, domain, users/profiles)
+- Policy templates (`policies/`)
+- Architecture PNG + deploy / limitations docs
+- Outputs: `domain_id`, `studio_users`, post-apply checklist
 
-## Résultats attendus
+## Expected outcomes
 
 - Domain `VpcOnly` · Canvas + Bedrock role
-- Deny cross-Launch (ouvrir le profil d’un autre user → AccessDenied)
-- Onboarding : éditer `studio_users` puis apply
-- Fine-tune FM Canvas **hors** VPC-only ([limitations](docs/limitations.md))
+- Deny cross-Launch (opening another user’s profile → AccessDenied)
+- Onboarding: edit `studio_users`, then apply
+- Canvas FM fine-tune remains **out of scope** for VPC-only ([limitations](docs/limitations.md))
 
-## Hors scope Terraform
+## Out of scope (Terraform)
 
-- Mots de passe Console IAM (set après apply)
-- Accès modèles Bedrock / Marketplace (manuel — voir deploy)
+- IAM Console passwords (set after apply)
+- Bedrock model access / Marketplace (manual — see deploy)

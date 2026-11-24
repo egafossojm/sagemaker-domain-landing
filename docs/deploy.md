@@ -1,31 +1,31 @@
-# Déploiement Terraform
+# Terraform deployment
 
-Réf. backend : [S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3) — `use_lockfile = true` (locking natif S3 ; **pas** de table DynamoDB).
+Backend reference: [S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3) — `use_lockfile = true` (native S3 locking; **no** DynamoDB table).
 
-## Prérequis
+## Prerequisites
 
 - Terraform **>= 1.10**
-- AWS credentials admin (`iam:PassRole` vers les rôles SageMaker, création VPC/KMS/S3/IAM/SageMaker)
-- Région unique (ex. `us-west-2`)
-- Bucket S3 de **state** (versioning **on**, recommandé) + droits sur l’objet state **et** `*.tflock`
+- Admin AWS credentials (`iam:PassRole` to SageMaker roles; create VPC/KMS/S3/IAM/SageMaker)
+- Single Region (e.g. `us-west-2`)
+- S3 **state** bucket (versioning **on**, recommended) with permissions on the state object **and** `*.tflock`
 
 ## 1. Configuration
 
 ```bash
 cp terraform.tfvars.example terraform.tfvars
-# Éditer studio_users, region, name_prefix…
+# Edit studio_users, region, name_prefix…
 
 cp backend.hcl.example backend.hcl
-# bucket / key / region du state
+# bucket / key / region for state
 ```
 
-Smoke **sans** remote state :
+Smoke test **without** remote state:
 
 ```bash
 terraform init -backend=false
 ```
 
-Prod :
+Production:
 
 ```bash
 terraform init -backend-config=backend.hcl
@@ -38,13 +38,13 @@ terraform plan -out=tfplan
 terraform apply tfplan
 ```
 
-Durée typique : plusieurs minutes (endpoints d’interface + domain `InService`).
+Typical runtime: several minutes (interface endpoints + domain `InService`).
 
-## 3. Post-apply (manuel)
+## 3. Post-apply (manual)
 
-### Mots de passe Console
+### Console passwords
 
-Les users IAM sont créés **sans** `login_profile`. Pour chaque clé de `studio_users` :
+IAM users are created **without** `login_profile`. For each key in `studio_users`:
 
 ```bash
 aws iam create-login-profile \
@@ -53,28 +53,28 @@ aws iam create-login-profile \
   --password-reset-required
 ```
 
-Active MFA selon ta politique compte.
+Enable MFA per your account policy.
 
 ### Bedrock model access
 
-Régions commerciales : pas de page « Model access » classique — voir [Request access to models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html).
+Commercial Regions: no classic “Model access” page — see [Request access to models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html).
 
-1. Identity admin : `aws-marketplace:Subscribe` / `ViewSubscriptions` / `Unsubscribe` pour le 1er enable.
-2. Bedrock → Model catalog → playground (1er invoke).
-3. Anthropic (&lt; Opus 4.7) : FTU form si requis.
-4. Smoke Canvas RTU via VPCE `bedrock-runtime`.
+1. Admin identity: `aws-marketplace:Subscribe` / `ViewSubscriptions` / `Unsubscribe` for first-time enablement.
+2. Bedrock → Model catalog → playground (first invoke).
+3. Anthropic (&lt; Opus 4.7): FTU form if required.
+4. Smoke-test Canvas Ready-to-use via the `bedrock-runtime` VPC endpoint.
 
-**Fine-tune** FM depuis Canvas en VPC-only : **non supporté** (pas de VPCE customization).
+**Fine-tuning** foundation models from Canvas in VPC-only: **not supported** (no customization VPC endpoints).
 
-### Test binding Launch
+### Launch binding test
 
-1. Login `mlengineer` → Launch profil `mlengineer` OK.
-2. Launch `mladmin` → AccessDenied sur `CreatePresignedDomainUrl`.
-3. Symétrique pour `mladmin`.
+1. Sign in as `mlengineer` → Launch profile `mlengineer` → OK.
+2. Launch `mladmin` → AccessDenied on `CreatePresignedDomainUrl`.
+3. Mirror the test for `mladmin`.
 
-## 4. Ajouter / retirer un user
+## 4. Add / remove a user
 
-Éditer `studio_users` dans `terraform.tfvars` :
+Edit `studio_users` in `terraform.tfvars`:
 
 ```hcl
 studio_users = {
@@ -88,13 +88,13 @@ studio_users = {
 terraform apply
 ```
 
-Pour **supprimer** : retire l’entrée → apply (détruit profil Studio puis user IAM). Stoppe les apps/spaces du profil avant si besoin.
+To **remove**: delete the map entry → apply (destroys Studio profile, then IAM user). Stop apps/spaces on that profile first if needed.
 
 ## 5. Tear-down
 
 ```bash
-# Stop Canvas / JupyterLab apps in Console first
+# Stop Canvas / JupyterLab apps in the Console first
 terraform destroy
 ```
 
-Les endpoints d’interface sont facturés tant qu’ils existent — destroy les retire.
+Interface endpoints are billed while they exist — destroy removes them.
