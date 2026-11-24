@@ -1,0 +1,34 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "LaunchOnlyOwnStudioProfile",
+      "Effect": "Allow",
+      "Action": "sagemaker:CreatePresignedDomainUrl",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "sagemaker:ResourceTag/studiouserid": "${aws:username}"
+        }
+      }
+    },
+    {
+      "Sid": "ConsoleReadDomain",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:DescribeDomain",
+        "sagemaker:ListDomains",
+        "sagemaker:DescribeUserProfile",
+        "sagemaker:ListUserProfiles",
+        "sagemaker:ListSpaces",
+        "sagemaker:DescribeSpace",
+        "sagemaker:ListApps",
+        "sagemaker:DescribeApp",
+        "sagemaker:ListTags",
+        "sagemaker:ListPartnerApps",
+        "sagemaker:DescribePartnerApp"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

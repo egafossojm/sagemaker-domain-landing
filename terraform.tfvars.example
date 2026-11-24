@@ -1,0 +1,22 @@
+aws_region  = "us-west-2"
+name_prefix = "ai-lab00"
+domain_name = "ai-lab00-domain"
+
+vpc_cidr             = "10.80.0.0/16"
+private_subnet_cidrs = ["10.80.1.0/24", "10.80.2.0/24"]
+
+jupyter_idle_minutes = 60
+default_ebs_size_gb  = 16
+max_ebs_size_gb      = 32
+
+# Add or remove users; key = IAM username = Studio profile = studiouserid
+studio_users = {
+  mlengineer = { persona = "mlengineer" }
+  mladmin    = { persona = "mladmin" }
+  # jane.doe = { persona = "mlengineer" }
+}
+
+tags = {
+  Environment = "lab"
+  Project     = "ai-lab00"
+}
