@@ -12,4 +12,5 @@ override.tf.json
 .terraformrc
 terraform.rc
 *.tfplan
+tfplan
 backend.hcl
