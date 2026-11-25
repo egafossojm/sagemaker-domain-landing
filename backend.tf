@@ -5,7 +5,7 @@
 #   terraform init -backend-config=backend.hcl
 #
 # Local-only smoke (no remote state):
-#   terraform init -backend=false
+#   terraform init -backend=false + comment terraform bloc config
 terraform {
   backend "s3" {
     encrypt      = true

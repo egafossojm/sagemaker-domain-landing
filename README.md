@@ -28,8 +28,6 @@ Quick setup / Unified Studio: managed internet, one oversized role, admins can o
 
 ## Architecture
 
-![Architecture](diagrams/architecture.png)
-
 ```mermaid
 flowchart LR
   User[IAM_user] -->|Launch_studiouserid| Profile[Studio_profile]
@@ -72,7 +70,6 @@ S3 gateway: Canvas **basic + GenAI** policy (`jumpstart-cache-prod`, `fmeval`).
 
 - Terraform (network, SGs, VPCEs, KMS, S3, IAM, domain, users/profiles)
 - Policy templates (`policies/`)
-- Architecture diagram (`diagrams/architecture.png`)
 - Outputs: `domain_id`, `studio_users`, post-apply checklist
 
 ## Expected outcomes
