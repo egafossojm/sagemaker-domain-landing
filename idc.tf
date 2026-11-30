@@ -1,25 +1,24 @@
-# IAM Identity Center (auth_mode=SSO): lookup existing groups by display name and assign to the domain app.
+# IAM Identity Center: lookup existing groups by display name and assign to the domain app.
 # Does not create IdC users or groups — they must already exist (IdP sync or console).
 
 data "aws_ssoadmin_instances" "this" {
-  count    = local.is_sso ? 1 : 0
   provider = aws.idc
 }
 
 locals {
-  idc_instance_arn      = local.is_sso ? tolist(data.aws_ssoadmin_instances.this[0].arns)[0] : null
-  idc_identity_store_id = local.is_sso ? tolist(data.aws_ssoadmin_instances.this[0].identity_store_ids)[0] : null
+  idc_instance_arn      = tolist(data.aws_ssoadmin_instances.this.arns)[0]
+  idc_identity_store_id = tolist(data.aws_ssoadmin_instances.this.identity_store_ids)[0]
 }
 
 check "idc_organization_instance" {
   assert {
-    condition     = !local.is_sso || local.idc_instance_arn != null
-    error_message = "auth_mode=SSO requires an IAM Identity Center organization instance visible in idc_region."
+    condition     = local.idc_instance_arn != null && length(local.idc_instance_arn) > 0
+    error_message = "An IAM Identity Center organization instance must be visible in idc_region."
   }
 }
 
 data "aws_identitystore_group" "by_name" {
-  for_each = local.is_sso ? var.idc_group_names : toset([])
+  for_each = var.idc_group_names
 
   provider          = aws.idc
   identity_store_id = local.idc_identity_store_id
@@ -33,7 +32,7 @@ data "aws_identitystore_group" "by_name" {
 }
 
 resource "aws_ssoadmin_application_assignment" "groups" {
-  for_each = local.is_sso ? var.idc_group_names : toset([])
+  for_each = var.idc_group_names
 
   provider = aws.idc
 

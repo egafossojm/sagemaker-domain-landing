@@ -9,31 +9,19 @@ jupyter_idle_minutes = 60
 default_ebs_size_gb  = 16
 max_ebs_size_gb      = 32
 
-# ---------------------------------------------------------------------------
-# Auth mode: "IAM" (default) or "SSO" (IAM Identity Center).
-# Changing IAM ↔ SSO recreates the domain. Stop Studio/Canvas apps first.
-# ---------------------------------------------------------------------------
-auth_mode = "IAM"
+# Identity Center home region if different from aws_region
+# idc_region = "us-east-1"
 
-# --- IAM mode ---
-# Key = IAM username = Studio profile = studiouserid. Do not set sso_username.
-studio_users = {
-  mlengineer = { persona = "mlengineer" }
-  mladmin    = { persona = "mladmin" }
-  # jane.doe = { persona = "mlengineer" }
-}
+# Existing IdC group display names (looked up; not created).
+# Create IdC users and add them to one of these groups → they can open Studio.
+idc_group_names = ["sm-ml-engineers", "sm-ml-admins"]
+# idc_group_names = ["Acme-SageMaker-Users", "Acme-ML-Admins"]
 
-# --- SSO mode (uncomment and set auth_mode = "SSO") ---
-# auth_mode  = "SSO"
-# idc_region = "us-east-1"  # org IdC home region if different from aws_region
-#
-# # Existing IdC group display names (any client naming; looked up, not created)
-# idc_group_names = ["sm-ml-engineers", "sm-ml-admins"]
-# # idc_group_names = ["Acme-SageMaker-Users", "Acme-ML-Admins"]
-#
+# Optional: pre-create profiles with persona exec roles.
+# Otherwise first portal login creates the profile with the domain default role.
 # studio_users = {
-#   jane = { persona = "mlengineer", sso_username = "jane@example.com" }
-#   bob  = { persona = "mladmin",    sso_username = "bob@example.com" }
+#   Ega   = { persona = "mlengineer", sso_username = "ega@example.com" }
+#   Alice = { persona = "mladmin",    sso_username = "alice@example.com" }
 # }
 
 tags = {

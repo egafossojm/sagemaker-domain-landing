@@ -8,12 +8,6 @@ locals {
   account_id = data.aws_caller_identity.current.account_id
   region     = data.aws_region.current.region
 
-  is_iam = var.auth_mode == "IAM"
-  is_sso = var.auth_mode == "SSO"
-
-  iam_studio_users = local.is_iam ? var.studio_users : {}
-  sso_studio_users = local.is_sso ? var.studio_users : {}
-
   azs = slice(data.aws_availability_zones.available.names, 0, 2)
 
   bucket_name = "${var.name_prefix}-domain-${local.account_id}"
