@@ -1,6 +1,6 @@
 resource "aws_sagemaker_domain" "this" {
   domain_name             = var.domain_name
-  auth_mode               = "IAM"
+  auth_mode               = var.auth_mode
   vpc_id                  = aws_vpc.this.id
   subnet_ids              = aws_subnet.private[*].id
   app_network_access_type = "VpcOnly"

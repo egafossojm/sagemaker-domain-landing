@@ -1,5 +1,7 @@
+# IAM Console users (auth_mode=IAM only). Passwords are set after apply.
+
 resource "aws_iam_user" "studio" {
-  for_each = var.studio_users
+  for_each = local.iam_studio_users
 
   name = each.key
   path = "/"
@@ -10,12 +12,10 @@ resource "aws_iam_user" "studio" {
 }
 
 resource "aws_iam_user_group_membership" "studio" {
-  for_each = var.studio_users
+  for_each = local.iam_studio_users
 
   user = aws_iam_user.studio[each.key].name
   groups = [
-    local.persona_to_group[each.value.persona],
+    local.persona_to_iam_group[each.value.persona],
   ]
 }
-
-# Console passwords are intentionally NOT managed here (set after apply).

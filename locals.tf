@@ -8,9 +8,25 @@ locals {
   account_id = data.aws_caller_identity.current.account_id
   region     = data.aws_region.current.region
 
+  is_iam = var.auth_mode == "IAM"
+  is_sso = var.auth_mode == "SSO"
+
+  iam_studio_users = local.is_iam ? var.studio_users : {}
+  sso_studio_users = local.is_sso ? var.studio_users : {}
+
   azs = slice(data.aws_availability_zones.available.names, 0, 2)
 
   bucket_name = "${var.name_prefix}-domain-${local.account_id}"
+
+  persona_to_exec_role = {
+    mlengineer = aws_iam_role.exec_mlengineer.arn
+    mladmin    = aws_iam_role.exec_mladmin.arn
+  }
+
+  persona_to_sg = {
+    mlengineer = aws_security_group.user_mlengineer.id
+    mladmin    = aws_security_group.user_mladmin.id
+  }
 
   # Interface VPC endpoints (Canvas/Studio core, VPC-only).
   # Notebook/studio use aws.sagemaker.<region>.* — not com.amazonaws.*sagemaker.notebook
@@ -32,5 +48,4 @@ locals {
     autoscaling        = "com.amazonaws.${local.region}.application-autoscaling"
     kms                = "com.amazonaws.${local.region}.kms"
   }
-
 }

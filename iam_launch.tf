@@ -1,42 +1,56 @@
-# Launch binding: CreatePresignedDomainUrl only when studiouserid == aws:username.
+# Launch binding (IAM mode only): CreatePresignedDomainUrl when studiouserid == aws:username.
 # Do NOT templatefile this JSON — ${aws:username} must stay literal for IAM.
+
 resource "aws_iam_policy" "launch_own_profile" {
+  count = local.is_iam ? 1 : 0
+
   name        = "SageMakerStudioLaunchOwnProfile"
   description = "Allow Launch only for Studio profile tagged studiouserid=IAM username"
   policy      = file("${path.module}/policies/iam-user-launch-studiouserid.json")
 }
 
 resource "aws_iam_group" "ml_engineers" {
-  name = "sm-ml-engineers"
+  count = local.is_iam ? 1 : 0
+  name  = "sm-ml-engineers"
 }
 
 resource "aws_iam_group" "ml_admins" {
-  name = "sm-ml-admins"
+  count = local.is_iam ? 1 : 0
+  name  = "sm-ml-admins"
 }
 
 resource "aws_iam_group_policy_attachment" "ml_engineers_launch" {
-  group      = aws_iam_group.ml_engineers.name
-  policy_arn = aws_iam_policy.launch_own_profile.arn
+  count = local.is_iam ? 1 : 0
+
+  group      = aws_iam_group.ml_engineers[0].name
+  policy_arn = aws_iam_policy.launch_own_profile[0].arn
 }
 
 resource "aws_iam_group_policy_attachment" "ml_admins_launch" {
-  group      = aws_iam_group.ml_admins.name
-  policy_arn = aws_iam_policy.launch_own_profile.arn
+  count = local.is_iam ? 1 : 0
+
+  group      = aws_iam_group.ml_admins[0].name
+  policy_arn = aws_iam_policy.launch_own_profile[0].arn
+}
+
+# Self-service password change (needed after create-login-profile --password-reset-required).
+resource "aws_iam_group_policy_attachment" "ml_engineers_change_password" {
+  count = local.is_iam ? 1 : 0
+
+  group      = aws_iam_group.ml_engineers[0].name
+  policy_arn = "arn:aws:iam::aws:policy/IAMUserChangePassword"
+}
+
+resource "aws_iam_group_policy_attachment" "ml_admins_change_password" {
+  count = local.is_iam ? 1 : 0
+
+  group      = aws_iam_group.ml_admins[0].name
+  policy_arn = "arn:aws:iam::aws:policy/IAMUserChangePassword"
 }
 
 locals {
-  persona_to_group = {
-    mlengineer = aws_iam_group.ml_engineers.name
-    mladmin    = aws_iam_group.ml_admins.name
-  }
-
-  persona_to_exec_role = {
-    mlengineer = aws_iam_role.exec_mlengineer.arn
-    mladmin    = aws_iam_role.exec_mladmin.arn
-  }
-
-  persona_to_sg = {
-    mlengineer = aws_security_group.user_mlengineer.id
-    mladmin    = aws_security_group.user_mladmin.id
-  }
+  persona_to_iam_group = local.is_iam ? {
+    mlengineer = aws_iam_group.ml_engineers[0].name
+    mladmin    = aws_iam_group.ml_admins[0].name
+  } : {}
 }

@@ -9,12 +9,32 @@ jupyter_idle_minutes = 60
 default_ebs_size_gb  = 16
 max_ebs_size_gb      = 32
 
-# Add or remove users; key = IAM username = Studio profile = studiouserid
+# ---------------------------------------------------------------------------
+# Auth mode: "IAM" (default) or "SSO" (IAM Identity Center).
+# Changing IAM ↔ SSO recreates the domain. Stop Studio/Canvas apps first.
+# ---------------------------------------------------------------------------
+auth_mode = "IAM"
+
+# --- IAM mode ---
+# Key = IAM username = Studio profile = studiouserid. Do not set sso_username.
 studio_users = {
   mlengineer = { persona = "mlengineer" }
   mladmin    = { persona = "mladmin" }
   # jane.doe = { persona = "mlengineer" }
 }
+
+# --- SSO mode (uncomment and set auth_mode = "SSO") ---
+# auth_mode  = "SSO"
+# idc_region = "us-east-1"  # org IdC home region if different from aws_region
+#
+# # Existing IdC group display names (any client naming; looked up, not created)
+# idc_group_names = ["sm-ml-engineers", "sm-ml-admins"]
+# # idc_group_names = ["Acme-SageMaker-Users", "Acme-ML-Admins"]
+#
+# studio_users = {
+#   jane = { persona = "mlengineer", sso_username = "jane@example.com" }
+#   bob  = { persona = "mladmin",    sso_username = "bob@example.com" }
+# }
 
 tags = {
   Environment = "lab"

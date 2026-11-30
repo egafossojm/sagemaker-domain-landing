@@ -2,7 +2,8 @@
 # Copy to backend.hcl (gitignored) and run:
 #   terraform init -backend-config=backend.hcl
 bucket = "YOUR_TF_STATE_BUCKET"
-key    = "sagemaker-domain-landing-iam/terraform.tfstate"
+key    = "sagemaker-domain-landing/terraform.tfstate"
+# If you already have state under sagemaker-domain-landing-iam/, keep that key.
 region = "us-west-2"
 # Optional:
 # profile = "your-aws-profile"
