@@ -13,7 +13,7 @@ Quick setup / Unified Studio: managed internet, one oversized role, weak private
 | Capability | Detail |
 |------------|--------|
 | Network | Private VPC, **no NAT/IGW**, PrivateLink endpoints (Canvas core + `bedrock-runtime`) |
-| Domain | `AuthMode=SSO` · `VpcOnly` · CMK · JupyterLab idle 60 · Canvas on custom S3 |
+| Domain | `AuthMode=SSO` · `VpcOnly` · CMK · JupyterLab idle 60 · Canvas · Code Editor · TensorBoard · portal hides Classic/RStudio |
 | Personas | Exec Domain / MLAdmin / MLEngineer + Canvas Bedrock role |
 | Access | Existing IdC groups (`idc_group_names`) assigned to the domain app |
 | Onboarding | Create IdC user → add to an assigned group → open Studio via access portal |
